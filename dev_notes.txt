@@ -1,7 +1,7 @@
 85% accuracy for final_model.keras (on my handwriting) acheived.
 
 
-Frontend: use flutter and dart. flutter's canvas widget "CustomPainter" for drawing.
+Frontend: use pygame for now... use flutter and dart LATER. flutter's canvas widget "CustomPainter" for drawing.
 (DONE) Backend: Python FastAPI (deployed as Vercel serverless functions or a separate Railway/Fly.io service)
 (DONE) ML: TensorFlow + Keras CNN, exported to ONNX, loaded at startup
 DB: Supabase (Postgres) for high scores; free tier is generous and works great with Next.js
@@ -13,7 +13,7 @@ DB: Supabase (Postgres) for high scores; free tier is generous and works great w
 # 2. in frontend folder: npm run dev
 
 cd sudo_tay
-flutter run -d windows
+
 FILES: 
 collect_data.py  ->  handwriting/ folder (raw data)
 model.py         ->  mnist_model.keras (base knowledge)
