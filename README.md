@@ -1,5 +1,5 @@
 # sudo_tay
-A desktop Sudoku game you play by **writing the numbers by hand using a stylus**. A CNN trained on my own handwriting (you will be able to upload your own in the future!) reads each digit and fills in the board. Typing will be supported too, so the game works without a stylus.
+A desktop Sudoku game you play by **writing the numbers by hand using a stylus**. A CNN trained on my own handwriting (you will be able to upload your own in the future!) reads each digit and fills in the board. Typing will be supported too (eventually), so the game works without a stylus, but beware that this kinda defeats the purpose of the project!!
 
 **Status:** early prototype. A drawing box and a Submit button work, and the model guesses the digit. The Sudoku board itself isn't built yet.
 --
