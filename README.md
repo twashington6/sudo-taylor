@@ -140,6 +140,48 @@ Then visit `http://localhost:8000/docs` to test `/predict`. Stop it with `Ctrl+C
 - [ ] Mistake highlighting and win detection
 - [ ] Timer
 
+### In-app model management and personalization
+Goal: the app works on a fresh install and lets players personalize it from inside the game.
+
+**Launch logic**
+```
+final_model.keras exists?
+  yes -> load it; offer "Retrain / add more samples" in settings
+  no  -> mnist_model.keras exists?
+           yes -> load it; show a "Not personalized yet. Calibrate?" button
+           no  -> train the base model (or, better, ship it with the app)
+```
+- [ ] Ship `mnist_model.keras` with the app (a few MB, the same for everyone, safe to commit), so a usable model always exists
+- [ ] Check which models exist at launch and pick a mode as above
+- [ ] "Calibrate" button that runs sample collection, then training
+- [ ] If `final_model.keras` exists, offer "Add more samples / retrain" from the app
+
+**Retraining rules**
+- [ ] Always fine-tune from `mnist_model.keras` on the full dataset, never stack fine-tunes on `final_model.keras` (avoids drift and forgetting)
+- [ ] Compare validation accuracy and only replace `final_model.keras` if the new model isn't worse
+- [ ] Keep the previous model as `final_model.prev.keras` for rollback
+- [ ] Save to a temp file and rename, so a crash can't corrupt the model
+- [ ] Let the player choose whether new samples are added to `my_handwriting/`, and whether the model is updated
+
+**Calibration experience**
+- [ ] Short first calibration (about 10-15 samples per digit), then optional "improve accuracy" sessions
+- [ ] Target the weak digits from the confusion matrix in those later sessions
+- [ ] Sudoku only needs 1-9. Handle the missing `0` folder (`flow_from_directory` renumbers classes, so labels must be mapped back to the model's 10 outputs, or keep 10 classes and skip 0 samples)
+
+**Engineering needed first**
+- [ ] Refactor `collect_data.py` and `train_on_data.py` into importable functions (scripts do things, libraries offer things), each keeping an `if __name__ == "__main__":` entry point
+- [ ] Split shared code into modules: `paths.py` (all file locations), `preprocess.py` (canvas to 28x28, used by both collecting and predicting), `training.py`, `dataset.py`
+- [ ] Build the collection screen on the Pygame canvas instead of the OpenCV window, so the training and prediction formats can't drift apart
+- [ ] Run training in a background thread so the window doesn't freeze, with a Keras callback feeding a progress bar ("Training... epoch 3/10")
+- [ ] Train a copy of the model and swap it in when finished, so predictions never use a half-trained model
+- [ ] Store user data (handwriting images, `final_model.keras`) in `%APPDATA%\SudoTaylor\`, and keep read-only files (`mnist_model.keras`, art) inside the app bundle, since an installed exe often can't write next to itself
+
+**Later optimization**
+- [ ] Since the conv layers are frozen, pass images through them once, cache the features, and train only the dense head (seconds instead of minutes, and possibly without full TensorFlow)
+
+Thoughts on build order: (1) refactor scripts into functions plus `paths.py`, (2) launch-time model check and "not personalized" banner, (3) in-game collection screen, (4) threaded training with progress bar.
+
+
 ### Model improvements
 - [ ] Collect more samples for 1, 8 and 9
 - [ ] Consider retraining on digits 1-9 only, since Sudoku has no 0
@@ -152,9 +194,9 @@ Then visit `http://localhost:8000/docs` to test `/predict`. Stop it with `Ctrl+C
 - [ ] Revisit a nicer front end with a game engine
 
 ### Shipping
-- [ ] Convert the model to ONNX or TFLite so TensorFlow doesn't need to be bundled
+- [ ] Decide on exe size vs. in-app training: bundling TensorFlow (hundreds of MB) allows training inside the app; converting to ONNX or TFLite gives a small play-only app but can't train, so training would stay a separate tool
 - [ ] Package with PyInstaller into a single `.exe`
-- [ ] Decide how to distribute the model (bundled, or downloaded on first run)
+- [ ] Bundle `mnist_model.keras`; keep `final_model.keras` and handwriting data in the user's `%APPDATA%` folder
 - [ ] Pin dependency versions and add basic tests
 
 ---
