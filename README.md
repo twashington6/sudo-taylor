@@ -13,7 +13,7 @@ A desktop Sudoku game you play by **writing the numbers by hand using a stylus**
 
 ### 2. Personal handwriting dataset (`backend/collect_data.py`)
 - OpenCV drawing window: draw a digit, press `S` to save, `R` to retry, `Q` for the next digit.
-- Saves 28x28 white-on-black PNGs to `backend/data/my_handwriting/<digit>/`.
+- Saves 28x28 white-on-black PNGs to `backend/data/handwriting/<digit>/`.
 - Won't overwrite earlier samples; numbering continues from the highest existing file.
 - Dataset is roughly 100 samples per digit.
 
