@@ -52,7 +52,7 @@ sudoku_app/.flutter-plugins-dependencies
 sudoku_app/windows/flutter/generated_plugins.cmake
 sudoku_app/windows/flutter/generated_plugin_registrant.cc
 
-# removing flutter component for now
+# ignore flutter project folder
 sudo_tay/
 
 AGENTS.md
